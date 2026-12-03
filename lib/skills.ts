@@ -32,3 +32,37 @@ export function buildSkillTree(rows: SkillRow[]): SkillNode[] {
 export function collectLeaves(node: SkillNode): SkillNode[] {
   return node.children.length === 0 ? [node] : node.children.flatMap(collectLeaves);
 }
+
+// makes Arabic search forgiving: "ادارة الاملاك" finds "إدارة الأملاك"
+export function normalizeText(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "") // diacritics and the long dash
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function filterNode(node: SkillNode, q: string): SkillNode | null {
+  // the name matches: keep the whole branch, so the user can pick any skill inside it
+  if (normalizeText(node.name).includes(q)) return node;
+
+  // otherwise keep only the children that match (or have matches below them)
+  const children = node.children.flatMap((child) => {
+    const kept = filterNode(child, q);
+    return kept ? [kept] : [];
+  });
+  return children.length > 0 ? { ...node, children } : null;
+}
+
+// returns a smaller tree that only contains the matches (and the parents leading to them)
+export function filterSkillTree(nodes: SkillNode[], query: string): SkillNode[] {
+  const q = normalizeText(query);
+  if (!q) return nodes;
+  return nodes.flatMap((node) => {
+    const kept = filterNode(node, q);
+    return kept ? [kept] : [];
+  });
+}

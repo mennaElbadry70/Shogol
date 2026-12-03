@@ -5,32 +5,24 @@ import { ChevronDown, ChevronLeft } from "lucide-react";
 import { collectLeaves, type SkillNode } from "@/lib/skills";
 
 type SkillsTreeProps = {
+  // already filtered by the search box
   nodes: SkillNode[];
   selected: Set<number>;
   // called with the leaf ids under the clicked row, and whether to select or unselect them
   onToggle: (leafIds: number[], select: boolean) => void;
-  query: string;
+  // true while the user is searching: every branch with a match is shown open
+  searching: boolean;
 };
 
-function nameMatches(node: SkillNode, q: string) {
-  return node.name.toLowerCase().includes(q);
-}
-function branchMatches(node: SkillNode, q: string): boolean {
-  return nameMatches(node, q) || node.children.some((c) => branchMatches(c, q));
-}
-
-export default function SkillsTree({ nodes, selected, onToggle, query }: SkillsTreeProps) {
-  const q = query.trim().toLowerCase();
-  const visible = q ? nodes.filter((n) => branchMatches(n, q)) : nodes;
-
-  if (visible.length === 0) {
+export default function SkillsTree({ nodes, selected, onToggle, searching }: SkillsTreeProps) {
+  if (nodes.length === 0) {
     return <p className="py-4 text-sm text-text-gray">لا توجد نتائج مطابقة</p>;
   }
 
   return (
     <ul className="flex flex-col">
-      {visible.map((node) => (
-        <TreeItem key={node.id} node={node} depth={0} q={q} selected={selected} onToggle={onToggle} />
+      {nodes.map((node) => (
+        <TreeItem key={node.id} node={node} depth={0} searching={searching} selected={selected} onToggle={onToggle} />
       ))}
     </ul>
   );
@@ -39,13 +31,12 @@ export default function SkillsTree({ nodes, selected, onToggle, query }: SkillsT
 type TreeItemProps = {
   node: SkillNode;
   depth: number;
-  q: string;
+  searching: boolean;
   selected: Set<number>;
   onToggle: SkillsTreeProps["onToggle"];
 };
 
-function TreeItem({ node, depth, q, selected, onToggle }: TreeItemProps) {
-  const [expanded, setExpanded] = useState(false);
+function TreeItem({ node, depth, searching, selected, onToggle }: TreeItemProps) {
   const checkboxRef = useRef<HTMLInputElement>(null);
 
   const leafIds = collectLeaves(node).map((l) => l.id);
@@ -53,16 +44,22 @@ function TreeItem({ node, depth, q, selected, onToggle }: TreeItemProps) {
   const checked = selectedCount === leafIds.length;
   const partly = selectedCount > 0 && !checked;
 
+  // a branch that is only partly selected starts open, so the user can see what is picked
+  const [expanded, setExpanded] = useState(partly);
+
   // "indeterminate" (the dash) can only be set from JavaScript, not with an HTML attribute
   useEffect(() => {
     if (checkboxRef.current) checkboxRef.current.indeterminate = partly;
   }, [partly]);
 
   const hasChildren = node.children.length > 0;
-  // while searching, open every branch that has a match
-  const isOpen = q ? true : expanded;
-  const children =
-    q && !nameMatches(node, q) ? node.children.filter((c) => branchMatches(c, q)) : node.children;
+  const isOpen = searching || expanded;
+
+  function handleChange() {
+    // selecting a whole branch opens it, so its skills are visible and can be unchecked one by one
+    if (!checked) setExpanded(true);
+    onToggle(leafIds, !checked);
+  }
 
   return (
     <li>
@@ -72,7 +69,7 @@ function TreeItem({ node, depth, q, selected, onToggle }: TreeItemProps) {
             ref={checkboxRef}
             type="checkbox"
             checked={checked}
-            onChange={() => onToggle(leafIds, !checked)}
+            onChange={handleChange}
             className="size-4 accent-secondary-teal"
           />
           <span className={depth === 0 ? "font-bold text-supporting-blue" : "text-sm text-text-black"}>
@@ -99,8 +96,8 @@ function TreeItem({ node, depth, q, selected, onToggle }: TreeItemProps) {
 
       {hasChildren && isOpen && (
         <ul className="ps-6">
-          {children.map((child) => (
-            <TreeItem key={child.id} node={child} depth={depth + 1} q={q} selected={selected} onToggle={onToggle} />
+          {node.children.map((child) => (
+            <TreeItem key={child.id} node={child} depth={depth + 1} searching={searching} selected={selected} onToggle={onToggle} />
           ))}
         </ul>
       )}

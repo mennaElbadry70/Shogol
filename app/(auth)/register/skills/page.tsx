@@ -8,19 +8,31 @@ import { inputClass } from "@/components/auth/field";
 import SkillsTree from "@/components/auth/skills-tree";
 import ButtonSmall from "@/components/button-small";
 import { createClient } from "@/lib/supabase/client";
-import { buildSkillTree, collectLeaves, type SkillNode, type SkillRow } from "@/lib/skills";
+import {
+  buildSkillTree,
+  collectLeaves,
+  filterSkillTree,
+  type SkillNode,
+  type SkillRow,
+} from "@/lib/skills";
 import { useRegister, useStepGuard } from "../register-context";
 
 // freelancers only: pick at least one skill from the nested list stored in Supabase
 export default function RegisterSkills() {
   const router = useRouter();
   const { data, update } = useRegister();
-  useStepGuard(data.role === "freelancer" && data.accountKind !== null && data.email !== "");
+  useStepGuard(
+    data.role === "freelancer" &&
+      data.accountKind !== null &&
+      data.email !== "",
+  );
 
   const [tree, setTree] = useState<SkillNode[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<Set<number>>(() => new Set(data.skillIds));
+  const [selected, setSelected] = useState<Set<number>>(
+    () => new Set(data.skillIds),
+  );
 
   // the skills table is readable by everyone, so this works before the user has an account
   useEffect(() => {
@@ -39,6 +51,12 @@ export default function RegisterSkills() {
       cancelled = true;
     };
   }, []);
+
+  // the tree after the search box is applied
+  const visibleTree = useMemo(
+    () => (tree ? filterSkillTree(tree, query) : null),
+    [tree, query],
+  );
 
   // id -> name for the chips
   const leafNames = useMemo(() => {
@@ -61,7 +79,11 @@ export default function RegisterSkills() {
 
   function goNext() {
     update({ skillIds: [...selected] });
-    router.push(data.accountKind === "company" ? "/register/company-info" : "/register/individual-info");
+    router.push(
+      data.accountKind === "company"
+        ? "/register/company-info"
+        : "/register/individual-info",
+    );
   }
 
   function goBack() {
@@ -88,19 +110,35 @@ export default function RegisterSkills() {
         />
       </div>
 
-      <div className="flex flex-col gap-6 lg:flex-row">
-        {/* the nested list (right side in the design) */}
-        <section className="w-full rounded-md bg-background-light-gray p-4 lg:w-80 lg:shrink-0">
-          <h2 className="mb-2 border-b border-[#D1DBE1] pb-3 font-bold text-supporting-blue">اختيار التصنيف</h2>
-          <div className="max-h-96 overflow-y-auto">
-            {loadError && <p className="py-4 text-sm text-red-500">تعذر تحميل المهارات، حاول مرة أخرى</p>}
-            {!loadError && tree === null && <p className="py-4 text-sm text-text-gray">جاري تحميل المهارات...</p>}
-            {tree && <SkillsTree nodes={tree} selected={selected} onToggle={toggle} query={query} />}
+      {/* two columns: the nested list on the right (first in RTL), the chosen skills on the left */}
+      <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+        <section className="min-w-0 rounded-md bg-background-light-gray p-4">
+          <h2 className="mb-2 border-b border-[#D1DBE1] pb-3 font-bold text-supporting-blue">
+            اختيار التصنيف
+          </h2>
+          <div className="max-h-112 overflow-y-auto">
+            {loadError && (
+              <p className="py-4 text-sm text-red-500">
+                تعذر تحميل المهارات، حاول مرة أخرى
+              </p>
+            )}
+            {!loadError && visibleTree === null && (
+              <p className="py-4 text-sm text-text-gray">
+                جاري تحميل المهارات...
+              </p>
+            )}
+            {visibleTree && (
+              <SkillsTree
+                nodes={visibleTree}
+                selected={selected}
+                onToggle={toggle}
+                searching={query.trim() !== ""}
+              />
+            )}
           </div>
         </section>
 
-        {/* what the user picked (left side in the design) */}
-        <section className="min-w-0 flex-1">
+        <section className="min-w-0">
           <h2 className="border-b border-[#D1DBE1] pb-3 font-bold text-supporting-blue">
             {chips.length} مهارات
           </h2>
@@ -133,7 +171,11 @@ export default function RegisterSkills() {
         <ButtonSmall type="button" onClick={goBack}>
           رجوع
         </ButtonSmall>
-        <ButtonSmall type="button" onClick={goNext} disabled={chips.length === 0}>
+        <ButtonSmall
+          type="button"
+          onClick={goNext}
+          disabled={chips.length === 0}
+        >
           التالي
         </ButtonSmall>
       </div>

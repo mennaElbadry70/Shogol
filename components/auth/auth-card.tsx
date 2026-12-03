@@ -22,7 +22,7 @@ export default function AuthCard({
     <div className="flex min-h-screen items-center justify-center bg-background-light-gray p-4">
       <div
         className={`flex w-full flex-col rounded-md bg-background-white px-5 py-6 shadow-sm sm:px-8 sm:py-7 ${
-          wide ? "max-w-5xl" : "max-w-md lg:w-134"
+          wide ? "max-w-[64rem]" : "max-w-md lg:w-134"
         }`}
       >
         <div className="mb-6 mt-4 flex flex-col items-center gap-6">
