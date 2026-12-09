@@ -7,10 +7,10 @@ import { RiFacebookCircleLine } from "react-icons/ri";
 
 // change the hrefs to your real routes
 const aboutLinks = [
-  { label: "معلومات عن شغل", href: "#" },
-  { label: "الاسئلة الشائعة", href: "#" },
-  { label: "ضمان حقوقك", href: "#" },
-  { label: "شروط الاستخدام", href: "#" },
+  { label: "معلومات عن شغل", href: "/about" },
+  { label: "الاسئلة الشائعة", href: "/faq" },
+  { label: "ضمان حقوقك", href: "/support" },
+  { label: "شروط الاستخدام", href: "/terms" },
 ];
 
 const linkColumns = [
@@ -19,7 +19,7 @@ const linkColumns = [
     links: [
       { label: "الشركاء", href: "#" },
       { label: "المقالات", href: "#" },
-      { label: "مركز المساعدة", href: "#" },
+      { label: "مركز المساعدة", href: "/support" },
     ],
   },
   {
@@ -98,7 +98,7 @@ export default function Footer() {
             <ul className="flex flex-col items-start gap-3">
               <li>
                 <a
-                  href="https://www.apple.com/"
+                  href="https://apps.apple.com/us/app/%D8%B4%D8%BA%D9%84-%D9%85%D9%86%D8%B5%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D8%AD%D8%B1/id6827718283"
                   target="_blank"
                   rel="noopener noreferrer"
                 >

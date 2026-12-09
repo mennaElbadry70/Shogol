@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { deliverOffer } from "@/app/freelancer/offers/actions";
+import { deliverOffer } from "@/app/(main)/freelancer/offers/actions";
 
 export default function DeliverButton({ offerId }: { offerId: number }) {
   const [pending, startTransition] = useTransition();

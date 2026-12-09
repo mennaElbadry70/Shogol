@@ -39,7 +39,7 @@ export default function Header() {
   async function logout() {
     await createClient().auth.signOut();
     setOpen(false);
-    router.push("/login");
+    router.push("/");
     router.refresh();
   }
 

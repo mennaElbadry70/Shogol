@@ -21,8 +21,9 @@ const schema = z.object({
   nationalId: z.string().trim().max(40),
   bio: z.string().trim().max(2000),
   country: z.string().trim().max(60),
-  city: z.string().trim().max(60),
   region: z.string().trim().max(60),
+  city: z.string().trim().max(60),
+  district: z.string().trim().max(60),
   skillIds: z.array(z.number().int().positive()).max(50),
   certificates: z.array(levelItem).max(30),
   languages: z.array(levelItem).max(20),
@@ -73,8 +74,9 @@ export async function saveProfile(formData: FormData): Promise<SaveResult> {
     nationalId: text(formData, "nationalId"),
     bio: text(formData, "bio"),
     country: text(formData, "country"),
-    city: text(formData, "city"),
     region: text(formData, "region"),
+    city: text(formData, "city"),
+    district: text(formData, "district"),
     skillIds: json(formData, "skillIds"),
     certificates: json(formData, "certificates"),
     languages: json(formData, "languages"),
@@ -104,7 +106,7 @@ export async function saveProfile(formData: FormData): Promise<SaveResult> {
       .eq("user_id", user.id)
       .in("id", d.galleryRemove);
     const paths = (removed ?? []).map((r) => r.storage_path as string);
-    if (paths.length > 0) await supabase.storage.from("profile-media").remove(paths);
+    if (paths.length > 0) await supabase.storage.from("portfolio").remove(paths);
   }
 
   // one atomic call: updates profiles + replaces skills/certificates/languages/links/gallery
@@ -120,8 +122,9 @@ export async function saveProfile(formData: FormData): Promise<SaveResult> {
       national_id: d.nationalId,
       bio: d.bio,
       country: d.country,
-      city: d.city,
       region: d.region,
+      city: d.city,
+      district: d.district,
       skill_ids: d.skillIds,
       certificates: d.certificates,
       languages: d.languages,

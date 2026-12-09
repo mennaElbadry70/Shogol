@@ -11,11 +11,6 @@ export const platforms = [
   { key: "other", label: "اخري", placeholder: "" },
 ] as const;
 
-// TODO: load countries / cities / regions from the database later
-export const nationalities = ["السعودية", "مصر", "سوريا", "الأردن", "الإمارات", "اليمن", "السودان"];
-export const countries = ["السعودية", "مصر", "الإمارات", "الأردن", "الكويت"];
-export const cities = ["الرياض", "جدة", "مكة", "الدمام", "القاهرة", "الإسكندرية"];
-
 // make sure a value already saved in the database is still selectable
 export function withCurrent(list: string[], current: string): string[] {
   return current && !list.includes(current) ? [current, ...list] : list;

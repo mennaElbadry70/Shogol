@@ -63,6 +63,7 @@ export const getFreelancer = cache(async (): Promise<Freelancer> => {
     country: p.country ?? "",
     city: p.city ?? "",
     region: p.region ?? "",
+    district: p.district ?? "",
     bio: p.bio ?? "",
     available: p.is_available ?? false,
     completion: 0,

@@ -41,6 +41,9 @@ async function ProfileContent() {
 
   if (!profile) return <p>تعذر تحميل الملف الشخصي.</p>;
 
+  // freelancers have the full profile area (profile, edit, offers...)
+  if (profile.role === "freelancer") redirect("/freelancer/profile");
+
   // the skills the freelancer picked, grouped by their category path
   const [{ data: allSkills }, { data: pickedRows }] = await Promise.all([
     supabase.from("skills").select("id, parent_id, name_ar, sort_order"),

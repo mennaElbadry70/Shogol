@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // routes only for logged-in users
-const protectedRoutes = ["/profile"];
+const protectedRoutes = ["/profile", "/freelancer"];
 // routes only for visitors (a logged-in user is sent home)
 const guestRoutes = ["/login", "/register", "/forgot-password"];
 
