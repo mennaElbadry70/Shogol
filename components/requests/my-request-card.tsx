@@ -1,9 +1,17 @@
+import Link from "next/link";
 import { Banknote, CalendarDays, User } from "lucide-react";
 import CompleteButton from "@/components/requests/complete-button";
 import RequestSummary from "@/components/requests/request-summary";
 import type { MyRequest } from "@/types/request";
 
-export default function MyRequestCard({ request: r }: { request: MyRequest }) {
+type Props = {
+  request: MyRequest;
+  // completed requests are no longer in the public feed, so only the other tabs can open the request page
+  linkable?: boolean;
+};
+
+export default function MyRequestCard({ request: r, linkable = true }: Props) {
+  const href = linkable ? `/requests/${r.id}` : undefined;
   const offer = r.acceptedOffer;
   const canComplete = offer && (offer.status === "in_progress" || offer.status === "delivered");
 
@@ -48,8 +56,15 @@ export default function MyRequestCard({ request: r }: { request: MyRequest }) {
           )}
         </div>
       ) : (
-        <div className="bg-background-light-gray p-4 text-xs font-bold text-text-black">
-          العروض المستلمة: <span className="text-secondary-teal">{r.offersCount}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-background-light-gray p-4 text-xs font-bold text-text-black">
+          <span>
+            العروض المستلمة: <span className="text-secondary-teal">{r.offersCount}</span>
+          </span>
+          {href && r.offersCount > 0 && (
+            <Link href={href} className="rounded-lg bg-secondary-teal px-4 py-1.5 text-white">
+              عرض العروض واختيار الانسب
+            </Link>
+          )}
         </div>
       )}
 
@@ -60,6 +75,7 @@ export default function MyRequestCard({ request: r }: { request: MyRequest }) {
         country={r.country}
         city={r.city}
         createdAt={r.createdAt}
+        href={href}
       />
     </article>
   );

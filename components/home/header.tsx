@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BellRing, Menu, MessageSquareText, X } from "lucide-react";
+import { Menu, MessageSquareText, X } from "lucide-react";
 import ButtonSmall from "../button-small";
+import NotificationBell from "@/components/notifications/notification-bell";
 import UserMenu from "./user-menu";
 import { createClient } from "@/lib/supabase/client";
 
@@ -107,13 +108,7 @@ export default function Header() {
                   <MessageSquareText aria-hidden="true" />
                 </button>
 
-                <button
-                  type="button"
-                  aria-label="الإشعارات"
-                  className="rounded-md bg-[#f3efef] px-2 py-1.5 text-secondary-teal"
-                >
-                  <BellRing aria-hidden="true" />
-                </button>
+                <NotificationBell />
 
                 <UserMenu onLogout={logout} />
               </>

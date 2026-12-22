@@ -128,5 +128,3 @@ export default function RegisterVerify() {
     </AuthCard>
   );
 }
-
-// menna78$bc001

@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // routes only for logged-in users
-const protectedRoutes = ["/profile", "/freelancer"];
+const protectedRoutes = ["/profile", "/freelancer", "/requests/new", "/my-requests", "/notifications"];
 // routes only for visitors (a logged-in user is sent home)
 const guestRoutes = ["/login", "/register", "/forgot-password"];
 
@@ -43,12 +43,19 @@ export async function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   let redirectTo: string | null = null;
+  // where the login page sends the visitor back to after a successful login
+  let loginNext: string | null = null;
 
-  if (!user && matches(pathname, protectedRoutes)) redirectTo = "/login";
+  if (!user && matches(pathname, protectedRoutes)) {
+    redirectTo = "/login";
+    loginNext = pathname + request.nextUrl.search;
+  }
   if (user && matches(pathname, guestRoutes)) redirectTo = "/";
 
   if (redirectTo) {
-    const redirect = NextResponse.redirect(new URL(redirectTo, request.url));
+    const target = new URL(redirectTo, request.url);
+    if (loginNext) target.searchParams.set("next", loginNext);
+    const redirect = NextResponse.redirect(target);
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
     return redirect;
   }

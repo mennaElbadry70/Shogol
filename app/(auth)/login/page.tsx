@@ -6,10 +6,16 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import AuthCard from "@/components/auth/auth-card";
-import { Field, FormError, PasswordInput, inputClass } from "@/components/auth/field";
+import {
+  Field,
+  FormError,
+  PasswordInput,
+  inputClass,
+} from "@/components/auth/field";
 import ButtonBig from "@/components/button-big";
 import { createClient } from "@/lib/supabase/client";
 import { authErrorMessage } from "@/lib/auth-errors";
+import { safeNextPath } from "@/lib/safe-redirect";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
 
 export default function Login() {
@@ -37,13 +43,21 @@ export default function Login() {
       );
       return;
     }
-    router.replace("/");
+    // back to the page that asked for the login (read here, so the page needs no <Suspense>)
+    const next = safeNextPath(
+      new URLSearchParams(window.location.search).get("next"),
+    );
+    router.replace(next ?? "/");
     router.refresh();
   }
 
   return (
     <AuthCard title="تسجيل الدخول">
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="flex flex-col gap-4"
+      >
         <Field label="البريد الإلكتروني" required error={errors.email?.message}>
           <input
             type="email"

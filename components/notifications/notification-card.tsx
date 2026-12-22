@@ -1,21 +1,22 @@
-import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import NotificationLink from "@/components/notifications/notification-link";
+import { safeNextPath } from "@/lib/safe-redirect";
+import { timeAgo } from "@/lib/time-ago";
 import type { AppNotification } from "@/types/notification";
 
 export default function NotificationCard({ notification: n }: { notification: AppNotification }) {
-  // only internal links are allowed
-  const href = n.linkHref && n.linkHref.startsWith("/") ? n.linkHref : null;
+  // only paths of this site are allowed as a link
+  const href = safeNextPath(n.linkHref);
 
   return (
     <article
-      className={`flex flex-col gap-2 rounded-lg border border-gray-200 p-4 sm:flex-row sm:items-start sm:justify-between ${
-        n.isRead ? "bg-background-white" : "bg-background-light-gray"
+      className={`flex flex-col gap-2 rounded-lg border p-4 sm:flex-row sm:items-start sm:justify-between ${
+        n.isRead ? "border-gray-200 bg-background-white" : "border-secondary-teal/40 bg-background-light-gray"
       }`}
     >
       <div className="flex flex-col gap-2">
         <p className="flex items-center gap-2 text-sm font-bold text-text-black">
           {!n.isRead && (
-            <span className="size-2 shrink-0 rounded-full bg-secondary-teal" aria-label="غير مقروء" />
+            <span className="size-2 shrink-0 rounded-full bg-secondary-teal" role="img" aria-label="غير مقروء" />
           )}
           {n.message}
         </p>
@@ -32,14 +33,11 @@ export default function NotificationCard({ notification: n }: { notification: Ap
             )}
           </p>
         )}
+
+        <p className="text-[11px] text-text-gray">{timeAgo(n.createdAt)}</p>
       </div>
 
-      {href && n.linkLabel && (
-        <Link href={href} className="flex shrink-0 items-center gap-1 text-xs text-secondary-teal">
-          <ChevronLeft className="size-3.5" aria-hidden="true" />
-          {n.linkLabel}
-        </Link>
-      )}
+      {href && n.linkLabel && <NotificationLink id={n.id} href={href} label={n.linkLabel} unread={!n.isRead} />}
     </article>
   );
 }

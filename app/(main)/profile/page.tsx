@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { SkillRow } from "@/lib/skills";
@@ -92,6 +93,21 @@ async function ProfileContent() {
       <h1 className="mb-6 text-2xl font-bold text-supporting-blue">
         {profile.role === "freelancer" ? "ملف المشتغل" : "ملف المستخدم"}
       </h1>
+      <div className="mb-6 flex flex-wrap gap-3">
+        <Link
+          href="/requests/new"
+          className="rounded-lg bg-secondary-teal px-6 py-2.5 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-teal"
+        >
+          اطلب عرض سعر
+        </Link>
+        <Link
+          href="/my-requests"
+          className="rounded-lg border border-secondary-teal px-6 py-2.5 text-sm text-secondary-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-teal"
+        >
+          طلباتي
+        </Link>
+      </div>
+
       <dl className="flex flex-col gap-3">
         {rows
           .filter(([, value]) => value)

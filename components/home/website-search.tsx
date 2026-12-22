@@ -1,4 +1,5 @@
-// UI only for now: the form does not search anything yet
+import Link from "next/link";
+
 export default function WebsiteSearch() {
   return (
     <div className="border-b border-gray-300 bg-white">
@@ -46,12 +47,12 @@ export default function WebsiteSearch() {
         {/* "or" + request-a-quote button */}
         <div className="flex items-center gap-3 max-md:w-full">
           <span className="text-sm text-text-gray">أو</span>
-          <button
-            type="button"
-            className="h-10 w-44 cursor-pointer whitespace-nowrap rounded-lg bg-secondary-teal text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-teal max-md:flex-1"
+          <Link
+            href="/requests/new"
+            className="flex h-10 w-44 items-center justify-center whitespace-nowrap rounded-lg bg-secondary-teal text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-teal max-md:flex-1"
           >
             اطلب عرض سعر
-          </button>
+          </Link>
         </div>
       </div>
     </div>
