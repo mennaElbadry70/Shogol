@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   BriefcaseBusiness,
   CircleStar,
@@ -42,12 +43,12 @@ export default function Hero() {
             إلكتروني يضبط نطاق المشروع بوضوح.
           </p>
 
-          <button
-            type="button"
-            className="w-full rounded-xl bg-white py-3.5 text-[18px] text-link-blue sm:w-56"
+          <Link
+            href="/about"
+            className="w-full rounded-xl bg-white py-3.5 text-center text-[18px] text-link-blue sm:w-56"
           >
             عن المنصة
-          </button>
+          </Link>
         </div>
 
         <ul className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-10 sm:gap-y-3">

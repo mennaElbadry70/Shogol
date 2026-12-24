@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, MessageSquareText, X } from "lucide-react";
 import ButtonSmall from "../button-small";
 import NotificationBell from "@/components/notifications/notification-bell";
@@ -18,6 +18,49 @@ const links = [
   { href: "/freelancers", label: "المشتغلين" },
   { href: "/contact", label: "تواصل معنا" },
 ];
+
+type NavLinksProps = {
+  pathname: string;
+  className: string;
+  onNavigate?: () => void;
+};
+
+// the link of the current page is dark blue and bold, the others are gray
+function NavLinks({ pathname, className, onNavigate }: NavLinksProps) {
+  return links.map((link) => {
+    // "/" must match exactly, "/requests" also stays active on "/requests/5"
+    const active =
+      link.href === "/"
+        ? pathname === "/"
+        : pathname === link.href || pathname.startsWith(`${link.href}/`);
+
+    return (
+      <li key={link.href}>
+        <Link
+          href={link.href}
+          onClick={onNavigate}
+          aria-current={active ? "page" : undefined}
+          className={`${className} ${active ? "font-bold text-supporting-blue" : "text-text-gray hover:text-supporting-blue"}`}
+        >
+          {link.label}
+        </Link>
+      </li>
+    );
+  });
+}
+
+function ActiveNavLinks(props: Omit<NavLinksProps, "pathname">) {
+  return <NavLinks {...props} pathname={usePathname()} />;
+}
+
+// with cacheComponents, usePathname() needs a Suspense boundary on dynamic routes
+function HeaderLinks(props: Omit<NavLinksProps, "pathname">) {
+  return (
+    <Suspense fallback={<NavLinks {...props} pathname="" />}>
+      <ActiveNavLinks {...props} />
+    </Suspense>
+  );
+}
 
 export default function Header() {
   const router = useRouter();
@@ -85,13 +128,7 @@ export default function Header() {
 
             <nav className="hidden lg:block">
               <ul className="flex items-center gap-8">
-                {links.map((link) => (
-                  <li key={link.href}>
-                    <Link href={link.href} className="text-link-blue">
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
+                <HeaderLinks className="" />
               </ul>
             </nav>
           </div>
@@ -143,17 +180,10 @@ export default function Header() {
             className="mt-3 border-t border-gray-300 pb-2 lg:hidden"
           >
             <ul className="flex flex-col">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    onClick={() => setOpen(false)}
-                    className="block py-3 text-link-blue"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+              <HeaderLinks
+                className="block py-3"
+                onNavigate={() => setOpen(false)}
+              />
             </ul>
 
             {loggedIn === false && (

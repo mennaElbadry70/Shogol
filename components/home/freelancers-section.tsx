@@ -1,3 +1,4 @@
+import Link from "next/link";
 import FreelancerServiceCard from "./freelancer-services-card";
 
 // placeholder content: replace the images and titles with the ones from the XD frame
@@ -86,9 +87,12 @@ export default function FreelancersSection() {
           />
         ))}
       </div>
-      <button className="py-3 w-full md:w-1/3 lg:w-1/5 lg:px-11 text-white bg-secondary-teal rounded-xl block mx-auto">
+      <Link
+        href="/freelancers"
+        className="py-3 w-full md:w-1/3 lg:w-1/5 lg:px-11 text-center text-white bg-secondary-teal rounded-xl block mx-auto"
+      >
         عرض الكل
-      </button>
+      </Link>
     </section>
   );
 }
