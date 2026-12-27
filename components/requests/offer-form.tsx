@@ -12,14 +12,14 @@ export default function OfferForm({ requestId }: { requestId: number }) {
 
   if (state.ok) {
     return (
-      <p role="status" className="rounded-lg bg-background-light-gray p-5 text-center text-sm font-bold text-secondary-teal">
+      <p role="status" className="rounded-lg bg-background-white p-5 text-center text-sm font-bold text-secondary-teal">
         تم ارسال عرضك بنجاح
       </p>
     );
   }
 
   return (
-    <form action={action} className="flex flex-col gap-4 rounded-lg bg-background-light-gray p-5">
+    <form action={action} className="flex flex-col gap-4 rounded-lg bg-background-white p-5">
       <input type="hidden" name="requestId" value={requestId} />
 
       <div className="grid gap-4 sm:grid-cols-2">

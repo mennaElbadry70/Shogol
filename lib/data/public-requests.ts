@@ -216,3 +216,39 @@ export async function getPrivateOffers(requestId: number): Promise<Map<number, O
     ]),
   );
 }
+
+// files attached by the client. RLS only returns them to logged-in users,
+// and the bucket is private, so each file gets a temporary (1 hour) download link
+export async function getAttachments(requestId: number): Promise<{ name: string; url: string }[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("request_attachments")
+    .select("file_name, storage_path")
+    .eq("request_id", requestId)
+    .order("id");
+
+  const links = await Promise.all(
+    (data ?? []).map(async (f) => {
+      const name = f.file_name as string;
+      const { data: signed } = await supabase.storage
+        .from("request-files")
+        .createSignedUrl(f.storage_path as string, 3600, { download: name });
+      return signed ? { name, url: signed.signedUrl } : null;
+    }),
+  );
+  return links.filter((l) => l !== null);
+}
+
+// the open request published before this one, for the "next request" link
+export async function getNextRequestId(id: number): Promise<number | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("requests_feed")
+    .select("id")
+    .eq("status", "open")
+    .lt("id", id)
+    .order("id", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return (data?.id as number | undefined) ?? null;
+}

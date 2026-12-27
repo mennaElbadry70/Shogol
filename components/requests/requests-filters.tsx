@@ -54,7 +54,7 @@ export default function RequestsFilters({ tree, initial, canUseNear }: Props) {
       <form
         id="requests-filters"
         action="/requests"
-        className={`${mobileOpen ? "flex" : "hidden lg:flex"} flex-col gap-6 rounded-lg bg-background-white p-5 text-xs`}
+        className={`${mobileOpen ? "flex" : "hidden lg:flex"} flex-col divide-y divide-gray-100 rounded-lg bg-background-white p-4 text-xs [&>*]:py-4 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0`}
       >
         {/* search */}
         <div>

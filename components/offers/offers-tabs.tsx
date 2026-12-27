@@ -5,6 +5,7 @@ const tabs: { key: OfferTab; label: string }[] = [
   { key: "in_progress", label: "قيد التنفيذ" },
   { key: "pending", label: "بانتظار الموافقة" },
   { key: "completed", label: "المكتملة" },
+  { key: "rejected", label: "المرفوضة" },
 ];
 
 // the active tab lives in the URL (?tab=pending), so it works without client JS

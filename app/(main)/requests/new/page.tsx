@@ -1,10 +1,8 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import Breadcrumb from "@/components/pages/breadcrumb";
 import PageSkeleton from "@/components/profile/page-skeleton";
-import NewRequestForm, {
-  type SkillGroup,
-} from "@/components/requests/new-request-form";
+import NewRequestForm from "@/components/requests/new-request-form";
+import type { SkillGroup } from "@/components/requests/skills-picker";
 import { createClient } from "@/lib/supabase/server";
 import { buildSkillTree, collectLeaves, type SkillRow } from "@/lib/skills";
 
@@ -14,12 +12,25 @@ type Props = { searchParams: Promise<{ title?: string; details?: string }> };
 // The small form on the home page sends its title and details here as ?title=&details=
 export default function NewRequestPage({ searchParams }: Props) {
   return (
-    <div className="wrapper flex flex-col gap-4 py-6">
-      <Breadcrumb current="اطلب عرض سعر" />
-      <h1 className="text-xl font-bold text-supporting-blue">اطلب عرض سعر</h1>
-      <Suspense fallback={<PageSkeleton />}>
-        <Content searchParams={searchParams} />
-      </Suspense>
+    <div className="bg-background-light-gray pb-16">
+      {/* teal banner, the white form card overlaps its bottom edge */}
+      <div className="bg-secondary-teal pb-32 pt-16 text-white">
+        <div className="wrapper">
+          <div className="mx-auto max-w-5xl">
+            <h1 className="text-3xl font-bold">طلب عرض سعر ..</h1>
+            <p className="mt-3 max-w-xl text-sm leading-7">
+              اكتب تفاصيل ما تحتاجه وارفق الملفات التي توضحه، وسيرسل لك المشتغلون عروضهم لتختار الانسب
+            </p>
+          </div>
+        </div>
+      </div>
+      <div className="wrapper -mt-20">
+        <div className="mx-auto max-w-5xl">
+          <Suspense fallback={<PageSkeleton />}>
+            <Content searchParams={searchParams} />
+          </Suspense>
+        </div>
+      </div>
     </div>
   );
 }
@@ -44,7 +55,7 @@ async function Content({ searchParams }: Props) {
       .single(),
   ]);
 
-  // one <optgroup> per main category, only the end-of-branch skills can be picked
+  // one group per main category, only the end-of-branch skills can be picked
   const groups: SkillGroup[] = buildSkillTree(
     (skillRows ?? []) as SkillRow[],
   ).map((root) => ({
@@ -54,6 +65,7 @@ async function Content({ searchParams }: Props) {
 
   return (
     <NewRequestForm
+      userId={user.id}
       groups={groups}
       defaultCountry={(profile?.country as string | null) ?? ""}
       defaultCity={(profile?.city as string | null) ?? ""}

@@ -23,11 +23,13 @@ type Props = { searchParams: Promise<RawSearchParams> };
 // public page: anyone can browse the open requests (XD frame "Web 1920 – 3")
 export default function RequestsPage({ searchParams }: Props) {
   return (
-    <div className="wrapper py-6">
+    <div className="bg-background-light-gray">
+      <div className="wrapper py-6">
       <Breadcrumb current="الطلبات" />
       <Suspense fallback={<PageSkeleton />}>
         <RequestsContent searchParams={searchParams} />
       </Suspense>
+      </div>
     </div>
   );
 }
@@ -58,17 +60,17 @@ async function RequestsContent({ searchParams }: Props) {
     <div className="mt-4 grid items-start gap-6 lg:grid-cols-[18rem_1fr]">
       <RequestsFilters tree={tree} initial={filters} canUseNear={Boolean(viewer?.city)} />
 
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-3 rounded-lg bg-background-white p-4">
         <p className="text-sm text-text-gray" aria-live="polite">
           {total} طلب
         </p>
 
         {requests.length === 0 ? (
-          <p className="rounded-lg bg-background-white p-10 text-center text-sm text-text-gray">
+          <p className="p-10 text-center text-sm text-text-gray">
             لا توجد طلبات مطابقة
           </p>
         ) : (
-          <ul className="flex flex-col gap-4">
+          <ul className="flex flex-col gap-3">
             {requests.map((r) => (
               <li key={r.id} className="relative">
                 <RequestListCard request={r} />

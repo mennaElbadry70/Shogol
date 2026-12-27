@@ -28,6 +28,8 @@ export default function OfferCard({ offer }: { offer: OfferWithRequest }) {
           <p className="line-clamp-2 text-xs leading-relaxed text-text-gray">{offer.message}</p>
         </div>
 
+        {offer.status === "pending" && <span className="text-xs text-text-gray">بانتظار قرار العميل</span>}
+        {offer.status === "rejected" && <span className="text-xs font-bold text-red-500">تم رفض العرض</span>}
         {offer.status === "in_progress" && <DeliverButton offerId={offer.id} />}
         {offer.status === "delivered" && (
           <span className="text-xs text-text-gray">تم التسليم، بانتظار تأكيد العميل</span>

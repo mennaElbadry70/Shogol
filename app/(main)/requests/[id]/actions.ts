@@ -61,12 +61,14 @@ export async function createOffer(_prev: OfferFormState, formData: FormData): Pr
 }
 
 // the client accepts or rejects one offer. RLS only lets the owner of the request do this,
-// and the existing DB trigger moves the request to in_progress after an accept.
+// and the DB trigger moves the request to in_progress after an accept.
 export async function decideOffer(
   offerId: number,
   requestId: number,
   decision: "accept" | "reject",
+  agreed: boolean,
 ): Promise<{ error?: string }> {
+  if (decision === "accept" && !agreed) return { error: "يجب الموافقة على اتفاقية العمولة" };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("offers")
@@ -79,6 +81,8 @@ export async function decideOffer(
 
   revalidatePath(`/requests/${requestId}`);
   revalidatePath("/freelancer/my-requests");
+  revalidatePath("/freelancer/offers");
+  revalidatePath("/my-requests");
   revalidatePath("/requests");
   return {};
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Clock, User } from "lucide-react";
 import DecideButtons from "@/components/requests/decide-buttons";
 import { timeAgo } from "@/lib/time-ago";
@@ -10,10 +11,21 @@ type Props = {
   privateOffers: Map<number, OwnerOffer>;
   isOwner: boolean;
   viewerId: string | null;
+  // false once an offer was accepted
+  canAccept: boolean;
+};
+
+const statusLabels = {
+  pending: "قيد الانتظار",
+  in_progress: "تم قبول العرض",
+  delivered: "تم تسليم العمل",
+  completed: "مكتمل",
+  rejected: "تم رفض العرض",
+  withdrawn: "تم سحب العرض",
 };
 
 // "العروض المقدمة": everyone sees who offered and the message; price and days only the owner / the author
-export default function PublicOffers({ requestId, offers, privateOffers, isOwner, viewerId }: Props) {
+export default function PublicOffers({ requestId, offers, privateOffers, isOwner, viewerId, canAccept }: Props) {
   if (offers.length === 0) {
     return <p className="rounded-lg bg-background-white p-6 text-center text-sm text-text-gray">لا توجد عروض بعد</p>;
   }
@@ -36,31 +48,40 @@ export default function PublicOffers({ requestId, offers, privateOffers, isOwner
                 </span>
               )}
               <div className="leading-tight">
-                <p className="text-sm font-bold text-text-black">{o.freelancerName}</p>
+                <p className="text-sm font-bold text-text-black"><Link href={`/freelancers/${o.freelancerId}`} className="hover:text-secondary-teal">{o.freelancerName}</Link></p>
                 <p className="text-xs text-text-gray">{o.freelancerJobTitle}</p>
               </div>
             </div>
 
-            <p className="text-xs leading-relaxed text-text-gray">{o.message}</p>
-
+            {/* price + duration + decision, only for the owner and the offer's author */}
             {canSeePrivate && priv && (
-              <p className="flex flex-wrap gap-x-6 text-xs font-bold text-text-black">
-                <span>
-                  <span className="font-normal text-text-gray">قيمة العرض</span> {priv.price} ريال
-                </span>
-                <span>
-                  <span className="font-normal text-text-gray">مدة التنفيذ</span> {priv.deliveryDays} ايام
-                </span>
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-100 p-3">
+                <dl className="flex gap-8 text-xs">
+                  <div>
+                    <dt className="text-text-gray">قيمة العرض</dt>
+                    <dd className="font-bold text-text-black">{priv.price} ريال</dd>
+                  </div>
+                  <div>
+                    <dt className="text-text-gray">مدة التنفيذ</dt>
+                    <dd className="font-bold text-text-black">{priv.deliveryDays} ايام</dd>
+                  </div>
+                </dl>
+                {isOwner && priv.status === "pending" ? (
+                  <DecideButtons offerId={o.id} requestId={requestId} canAccept={canAccept} />
+                ) : (
+                  <span className={`text-xs font-bold ${priv.status === "rejected" ? "text-red-500" : "text-secondary-teal"}`}>
+                    {statusLabels[priv.status]}
+                  </span>
+                )}
+              </div>
             )}
 
-            <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1 text-[11px] text-text-gray">
-                <Clock className="size-3.5" aria-hidden="true" />
-                {timeAgo(o.createdAt)}
-              </span>
-              {isOwner && priv?.status === "pending" && <DecideButtons offerId={o.id} requestId={requestId} />}
-            </div>
+            <p className="text-xs leading-relaxed text-text-gray">{o.message}</p>
+
+            <span className="flex items-center gap-1 text-[11px] text-text-gray">
+              <Clock className="size-3.5" aria-hidden="true" />
+              {timeAgo(o.createdAt)}
+            </span>
           </li>
         );
       })}

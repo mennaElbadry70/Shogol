@@ -5,22 +5,12 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
-// "values" gives the typed text back after an error: React 19 clears the uncontrolled
-// fields once a form action finishes, so the form puts these back as default values
-export type NewRequestValues = {
-  title: string;
-  details: string;
-  skillId: string;
-  budget: string;
-  country: string;
-  city: string;
-};
-export type NewRequestState = { error?: string; values?: NewRequestValues };
+export type NewRequestState = { error?: string };
 
 const schema = z.object({
   title: z.string().trim().min(5, "عنوان الطلب قصير جدا").max(150),
   details: z.string().trim().min(20, "اكتب تفاصيل اكثر (20 حرفا على الاقل)").max(5000),
-  skillId: z.coerce.number().int().positive("اختر المجال"),
+  skillIds: z.array(z.coerce.number().int().positive()).max(5, "اختر 5 مهارات على الاكثر"),
   budget: z.preprocess(
     (v) => (v === "" || v === null ? undefined : v),
     z.coerce.number().positive("الميزانية غير صحيحة").optional(),
@@ -29,34 +19,50 @@ const schema = z.object({
   city: z.string().trim().max(80),
 });
 
+const attachmentsSchema = z.array(z.object({ name: z.string().min(1).max(255), path: z.string() })).max(5);
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
 export async function createRequest(_prev: NewRequestState, formData: FormData): Promise<NewRequestState> {
-  const text = (name: string) => String(formData.get(name) ?? "");
-  const values: NewRequestValues = {
-    title: text("title"),
-    details: text("details"),
-    skillId: text("skillId"),
-    budget: text("budget"),
-    country: text("country"),
-    city: text("city"),
-  };
-
-  const parsed = schema.safeParse({
-    title: formData.get("title"),
-    details: formData.get("details"),
-    skillId: formData.get("skillId"),
-    budget: formData.get("budget"),
-    country: formData.get("country") ?? "",
-    city: formData.get("city") ?? "",
-  });
-  if (!parsed.success) return { error: parsed.error.issues[0].message, values };
-
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { title, details, skillId, budget, country, city } = parsed.data;
+  // the browser already uploaded the files, only accept paths inside this user's folder
+  const files = attachmentsSchema.safeParse(parseJson(String(formData.get("attachments") ?? "[]")));
+  if (!files.success || files.data.some((f) => !f.path.startsWith(`${user.id}/`))) {
+    return { error: "تعذر رفع الملفات، حاول مرة اخرى" };
+  }
+
+  // if the request is not saved, its files must not stay in storage
+  async function fail(message: string): Promise<NewRequestState> {
+    if (files.data && files.data.length > 0) {
+      await supabase.storage.from("request-files").remove(files.data.map((f) => f.path));
+    }
+    return { error: message };
+  }
+
+  const parsed = schema.safeParse({
+    title: formData.get("title"),
+    details: formData.get("details"),
+    skillIds: formData.getAll("skillIds"),
+    budget: formData.get("budget"),
+    country: formData.get("country") ?? "",
+    city: formData.get("city") ?? "",
+  });
+  if (!parsed.success) return fail(parsed.error.issues[0].message);
+
+  const { title, details, budget, country, city } = parsed.data;
+  const skillIds = [...new Set(parsed.data.skillIds)];
+  const failed = "تعذر نشر الطلب، حاول مرة اخرى";
 
   const { data: request, error } = await supabase
     .from("requests")
@@ -64,23 +70,29 @@ export async function createRequest(_prev: NewRequestState, formData: FormData):
       client_id: user.id,
       title,
       details,
-      skill_id: skillId,
+      skill_id: skillIds[0] ?? null,
       budget: budget ?? null,
       country: country || null,
       city: city || null,
     })
     .select("id")
     .single();
-  if (error || !request) return { error: "تعذر نشر الطلب، حاول مرة اخرى", values };
+  if (error || !request) return fail(failed);
 
-  // the skill tags shown under the request
-  const { error: tagError } = await supabase
-    .from("request_skills")
-    .insert({ request_id: request.id, skill_id: skillId });
-  if (tagError) {
-    // do not leave a request without its tag
+  const results = await Promise.all([
+    skillIds.length > 0
+      ? supabase.from("request_skills").insert(skillIds.map((skill_id) => ({ request_id: request.id, skill_id })))
+      : null,
+    files.data.length > 0
+      ? supabase
+          .from("request_attachments")
+          .insert(files.data.map((f) => ({ request_id: request.id, file_name: f.name, storage_path: f.path })))
+      : null,
+  ]);
+  if (results.some((r) => r?.error)) {
+    // do not leave a half saved request (its skills and attachment rows are deleted with it)
     await supabase.from("requests").delete().eq("id", request.id);
-    return { error: "تعذر نشر الطلب، حاول مرة اخرى", values };
+    return fail(failed);
   }
 
   revalidatePath("/requests");
