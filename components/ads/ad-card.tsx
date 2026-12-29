@@ -30,11 +30,16 @@ export default function AdCard({ ad }: { ad: Ad }) {
         </div>
         {place && (
           <p className="flex items-center gap-1 text-[11px] font-bold text-text-black">
-            <MapPin className="size-3.5 text-secondary-teal" aria-hidden="true" />
+            <MapPin
+              className="size-3.5 text-secondary-teal"
+              aria-hidden="true"
+            />
             {place}
           </p>
         )}
-        <p className="line-clamp-2 text-xs leading-relaxed text-text-gray">{ad.description}</p>
+        <p className="line-clamp-2 text-xs leading-relaxed text-text-gray">
+          {ad.description}
+        </p>
 
         <div className="flex items-center gap-6 text-[11px] font-bold text-secondary-teal">
           <span className="flex items-center gap-1">

@@ -7,10 +7,14 @@ const MAX_FILES = 5;
 const MAX_SIZE = 25 * 1024 * 1024; // same limit as the "request-files" bucket
 const EXTENSIONS = ["jpg", "jpeg", "png", "webp", "pdf", "doc", "docx", "xls", "xlsx", "zip"];
 
-type Props = { files: File[]; onChange: (files: File[]) => void };
+type Props = { files: File[]; onChange: (files: File[]) => void; hint?: string };
 
 // drag & drop box + "upload files" button + teal chips, like the XD frame
-export default function RequestFilesInput({ files, onChange }: Props) {
+export default function RequestFilesInput({
+  files,
+  onChange,
+  hint = "اسحب وافلت اي صور او مستندات قد تكون مفيدة في شرح موجزك هنا (الحد الاقصى لحجم الملف 25 ميجابايت)",
+}: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
@@ -49,7 +53,7 @@ export default function RequestFilesInput({ files, onChange }: Props) {
         }`}
       >
         <p className="text-xs text-text-gray">
-          اسحب وافلت اي صور او مستندات قد تكون مفيدة في شرح موجزك هنا (الحد الاقصى لحجم الملف 25 ميجابايت)
+          {hint}
         </p>
         <input
           ref={inputRef}

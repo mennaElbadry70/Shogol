@@ -16,7 +16,7 @@ export async function getMyAds(tab: AdTab): Promise<Ad[]> {
     .eq("freelancer_id", user.id)
     .in("status", adTabStatuses[tab])
     .order("created_at", { ascending: false });
-  if (error) throw new Error("تعذر تحميل الاعلانات");
+  if (error) throw new Error("تعذر تحميل الخدمات");
 
   return (data ?? []).map((a) => ({
     id: a.id as number,

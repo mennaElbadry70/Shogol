@@ -13,7 +13,7 @@ export async function setAdStatus(adId: number, status: "active" | "paused"): Pr
     .in("status", ["active", "paused"])
     .select("id");
 
-  if (error || !data || data.length === 0) return { error: "تعذر تغيير حالة الاعلان" };
+  if (error || !data || data.length === 0) return { error: "تعذر تغيير حالة الخدمة" };
   revalidatePath("/freelancer/ads");
   return {};
 }
@@ -22,7 +22,7 @@ export async function deleteAd(adId: number): Promise<{ error?: string }> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("ads").delete().eq("id", adId).select("id");
 
-  if (error || !data || data.length === 0) return { error: "تعذر حذف الاعلان" };
+  if (error || !data || data.length === 0) return { error: "تعذر حذف الخدمة" };
   revalidatePath("/freelancer/ads");
   return {};
 }

@@ -25,6 +25,8 @@ export type MyRequest = {
     deliveryDays: number;
     message: string;
     status: OfferStatus;
+    // what the freelancer sent in the delivery form, with temporary download links
+    delivery: { details: string; files: { name: string; url: string }[] } | null;
     freelancer: { name: string; jobTitle: string; avatarUrl: string | null } | null;
   } | null;
 };

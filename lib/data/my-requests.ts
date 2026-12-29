@@ -6,6 +6,8 @@ import { requestTabStatuses, type MyRequest, type MyRequestTab } from "@/types/r
 type Rel<T> = T | T[] | null;
 const one = <T,>(v: Rel<T>): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
 
+type DeliveryRow = { details: string; files: { name: string; path: string }[] };
+
 type RequestRow = {
   id: number;
   title: string;
@@ -21,6 +23,7 @@ type RequestRow = {
     message: string;
     status: OfferStatus;
     freelancer_id: string;
+    offer_deliveries: Rel<DeliveryRow>;
   }[];
 };
 
@@ -37,7 +40,7 @@ export async function getMyRequests(tab: MyRequestTab): Promise<MyRequest[]> {
   const { data, error } = await supabase
     .from("requests")
     .select(
-      "id, title, details, country, city, created_at, request_skills(skills(name_ar)), offers(id, price, delivery_days, message, status, freelancer_id)",
+      "id, title, details, country, city, created_at, request_skills(skills(name_ar)), offers(id, price, delivery_days, message, status, freelancer_id, offer_deliveries(details, files))",
     )
     .eq("client_id", user.id)
     .in("status", requestTabStatuses[tab])
@@ -67,6 +70,26 @@ export async function getMyRequests(tab: MyRequestTab): Promise<MyRequest[]> {
     }
   }
 
+  // the bucket is private, so each delivered file gets a 1 hour download link
+  const deliveries = new Map<number, { details: string; files: { name: string; url: string }[] }>();
+  await Promise.all(
+    rows
+      .flatMap((r) => r.offers)
+      .map(async (o) => {
+        const d = one(o.offer_deliveries);
+        if (!d) return;
+        const files = await Promise.all(
+          d.files.map(async (f) => {
+            const { data: signed } = await supabase.storage
+              .from("delivery-files")
+              .createSignedUrl(f.path, 3600, { download: f.name });
+            return signed ? { name: f.name, url: signed.signedUrl } : null;
+          }),
+        );
+        deliveries.set(o.id, { details: d.details, files: files.filter((f) => f !== null) });
+      }),
+  );
+
   return rows.map((r) => {
     const accepted = r.offers.find((o) => ACCEPTED.includes(o.status)) ?? null;
     return {
@@ -86,6 +109,7 @@ export async function getMyRequests(tab: MyRequestTab): Promise<MyRequest[]> {
         deliveryDays: accepted.delivery_days ?? 0,
         message: accepted.message,
         status: accepted.status,
+        delivery: deliveries.get(accepted.id) ?? null,
         freelancer: profiles.get(accepted.freelancer_id) ?? null,
       },
     };

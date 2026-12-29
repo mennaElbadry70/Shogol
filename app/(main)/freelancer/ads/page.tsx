@@ -8,7 +8,7 @@ import { getMyAds } from "@/lib/data/ads";
 import { adTabStatuses, type AdTab } from "@/types/ad";
 
 const tabs = [
-  { key: "ads", label: "اعلانات" },
+  { key: "ads", label: "خدماتي" },
   { key: "in_progress", label: "قيد التنفيذ" },
   { key: "completed", label: "المكتملة" },
 ] as const;
@@ -30,12 +30,12 @@ async function AdsContent({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <StatusTabs basePath="/freelancer/ads" tabs={tabs} active={active} label="حالة الاعلانات" />
+      <StatusTabs basePath="/freelancer/ads" tabs={tabs} active={active} label="حالة الخدمات" />
 
       {ads.length === 0 ? (
         <EmptyState
           icon={<Megaphone className="size-10" aria-hidden="true" />}
-          text="لا توجد اعلانات في هذا القسم"
+          text="لا توجد خدمات في هذا القسم"
         />
       ) : (
         <ul className="flex flex-col gap-4">

@@ -48,7 +48,7 @@ export default function AdActions({ adId, status }: { adId: number; status: "act
 
         {confirming ? (
           <span className="flex items-center gap-2 text-xs text-text-black">
-            حذف الاعلان نهائيا؟
+            حذف الخدمة نهائيا؟
             <button
               type="button"
               disabled={pending}

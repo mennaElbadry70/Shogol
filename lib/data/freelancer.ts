@@ -10,7 +10,7 @@ const one = <T,>(v: Rel<T>): T | null => (Array.isArray(v) ? (v[0] ?? null) : v)
 const asLevel = (n: number): Level => Math.min(5, Math.max(1, Math.round(n))) as Level;
 
 // getFreelancer() is called by the layout AND the page: cache() makes it one query per request
-export const getFreelancer = cache(async (): Promise<Freelancer> => {
+export const getAccount = cache(async (): Promise<Freelancer & { role: string }> => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -35,7 +35,6 @@ export const getFreelancer = cache(async (): Promise<Freelancer> => {
 
   const p = profileRes.data;
   if (profileRes.error || !p) throw new Error("تعذر تحميل الملف الشخصي");
-  if (p.role !== "freelancer") redirect("/"); // clients don't have this area
 
   const specialties = (specRes.data ?? []).map((r) => ({
     id: r.skill_id as number,
@@ -49,7 +48,8 @@ export const getFreelancer = cache(async (): Promise<Freelancer> => {
   const links = Object.fromEntries((linksRes.data ?? []).map((l) => [l.platform, l.url]));
   const verified = new Map((verifRes.data ?? []).map((v) => [v.type, v.verified as boolean]));
 
-  const freelancer: Freelancer = {
+  const freelancer: Freelancer & { role: string } = {
+    role: p.role,
     id: user.id,
     fullNameAr: p.full_name ?? "",
     fullNameEn: p.name_en ?? "",
@@ -90,7 +90,18 @@ export const getFreelancer = cache(async (): Promise<Freelancer> => {
   };
 
   // profile completion = how many of these 12 things are filled in
-  const checks = [
+  // clients have no job title, ID, specialties or certificates
+  const clientChecks = [
+    freelancer.avatarUrl,
+    freelancer.fullNameAr,
+    freelancer.phone,
+    freelancer.bio,
+    freelancer.gender,
+    freelancer.country,
+    freelancer.city,
+    languages.length > 0,
+  ];
+  const freelancerChecks = [
     freelancer.avatarUrl,
     freelancer.fullNameAr,
     freelancer.jobTitle,
@@ -104,9 +115,24 @@ export const getFreelancer = cache(async (): Promise<Freelancer> => {
     certificates.length > 0,
     languages.length > 0,
   ];
+  const checks = p.role === "client" ? clientChecks : freelancerChecks;
   freelancer.completion = Math.round((checks.filter(Boolean).length / checks.length) * 100);
 
   return freelancer;
+});
+
+// the /freelancer area
+export const getFreelancer = cache(async (): Promise<Freelancer> => {
+  const account = await getAccount();
+  if (account.role !== "freelancer") redirect("/");
+  return account;
+});
+
+// the client's own pages
+export const getClient = cache(async (): Promise<Freelancer> => {
+  const account = await getAccount();
+  if (account.role !== "client") redirect("/freelancer/profile");
+  return account;
 });
 
 // all specialties the freelancer can pick (only leaves of the tree, grouped by their parent)

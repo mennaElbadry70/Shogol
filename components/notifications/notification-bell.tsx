@@ -39,7 +39,12 @@ export default function NotificationBell() {
         .channel(`notifications:${userId}`)
         .on(
           "postgres_changes",
-          { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
+          {
+            event: "*",
+            schema: "public",
+            table: "notifications",
+            filter: `user_id=eq.${userId}`,
+          },
           () => refresh(),
         )
         .subscribe();
@@ -71,7 +76,7 @@ export default function NotificationBell() {
       {count > 0 && (
         <span
           aria-hidden="true"
-          className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white"
+          className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-yellow-400 px-1 text-[10px] font-bold leading-none text-white"
         >
           {count > 99 ? "99+" : count}
         </span>

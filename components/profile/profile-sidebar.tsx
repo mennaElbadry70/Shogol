@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Bell,
   ClipboardList,
   FileText,
   ImagePlus,
@@ -25,7 +26,7 @@ import type { Freelancer } from "@/types/freelancer";
 const menu: { href: string; label: string; icon: LucideIcon; dot?: boolean }[] = [
   { href: "/freelancer/profile", label: "الحساب الشخصي", icon: User },
   { href: "/freelancer/offers", label: "العروض", icon: ClipboardList },
-  { href: "/freelancer/ads", label: "إعلاناتي", icon: Megaphone },
+  { href: "/freelancer/ads", label: "خدماتي", icon: Megaphone },
   { href: "/freelancer/client-requests", label: "طلبات العملاء", icon: Users },
   { href: "/freelancer/my-requests", label: "طلباتي", icon: FileText },
   { href: "/freelancer/notifications", label: "الاشعارات", icon: MessageSquare },
@@ -34,7 +35,23 @@ const menu: { href: string; label: string; icon: LucideIcon; dot?: boolean }[] =
   { href: "/freelancer/settings", label: "اعدادات الحساب", icon: Settings },
 ];
 
-export default function ProfileSidebar({ freelancer }: { freelancer: Freelancer }) {
+const clientMenu: typeof menu = [
+  { href: "/profile", label: "الحساب الشخصي", icon: User },
+  { href: "/my-requests", label: "طلباتي", icon: FileText },
+  { href: "/messages", label: "الرسائل", icon: MessageSquare },
+  { href: "/notifications", label: "الاشعارات", icon: Bell },
+  { href: "/profile/edit", label: "تعديل حسابي", icon: UserCog },
+  { href: "/profile/wallet", label: "المحفظة الإلكترونية", icon: Wallet },
+  { href: "/profile/settings", label: "اعدادات الحساب", icon: Settings },
+];
+
+export default function ProfileSidebar({
+  freelancer,
+  isClient = false,
+}: {
+  freelancer: Freelancer;
+  isClient?: boolean;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -91,7 +108,7 @@ export default function ProfileSidebar({ freelancer }: { freelancer: Freelancer 
         </div>
 
         <h3 className="mt-2 font-bold text-supporting-blue">{freelancer.fullNameAr || "—"}</h3>
-        <p className="text-xs text-text-gray">{freelancer.jobTitle}</p>
+        {!isClient && <p className="text-xs text-text-gray">{freelancer.jobTitle}</p>}
         {(freelancer.country || freelancer.city) && (
           <p className="flex items-center gap-1 text-xs text-text-gray">
             <MapPin className="size-3" aria-hidden="true" />
@@ -108,7 +125,7 @@ export default function ProfileSidebar({ freelancer }: { freelancer: Freelancer 
         </div>
       </div>
 
-      {/* availability: a real switch, red when not available, green when available */}
+      {!isClient && (
       <div className="mt-3 flex items-center justify-between px-5 text-xs text-text-gray">
         <span>الحالة</span>
         <button
@@ -136,6 +153,7 @@ export default function ProfileSidebar({ freelancer }: { freelancer: Freelancer 
           </span>
         </button>
       </div>
+      )}
       {message && (
         <p role="alert" className="mt-2 px-5 text-xs text-red-500">
           {message}
@@ -145,7 +163,7 @@ export default function ProfileSidebar({ freelancer }: { freelancer: Freelancer 
       {/* menu */}
       <nav aria-label="قائمة الحساب" className="mt-4">
         <ul>
-          {menu.map(({ href, label, icon: Icon }) => {
+          {(isClient ? clientMenu : menu).map(({ href, label, icon: Icon }) => {
             const active = pathname === href;
             return (
               <li key={href} className="border-t border-gray-100">

@@ -79,6 +79,13 @@ async function Content({ params }: Props) {
   if (!data) notFound();
   const f = data as PublicFreelancer;
 
+  // only clients can start a chat; visitors are sent to login first (see proxy.ts)
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: viewer } = user
+    ? await supabase.from("profiles").select("role").eq("id", user.id).single()
+    : { data: null };
+  const canContact = !user || viewer?.role === "client";
+
   const [{ data: ads }, { data: signed }] = await Promise.all([
     supabase
       .from("ads")
@@ -136,12 +143,14 @@ async function Content({ params }: Props) {
             ))}
           </dl>
 
+          {canContact && (
           <Block title="التواصل">
-            <Link href="/requests/new" className="flex w-fit items-center gap-2 rounded border border-secondary-teal px-4 py-2 text-xs text-secondary-teal">
+            <Link href={`/messages?with=${f.id}`} className="flex w-fit items-center gap-2 rounded border border-secondary-teal px-4 py-2 text-xs text-secondary-teal">
               <BriefcaseBusiness className="size-4" aria-hidden="true" />
               شغلني
             </Link>
           </Block>
+          )}
           {f.skills.length > 0 && (
             <Block title="مجالات الاختصاص">
               <ul className="flex flex-wrap gap-2">
@@ -223,7 +232,7 @@ async function Content({ params }: Props) {
         )}
 
         {ads && ads.length > 0 && (
-          <ProfileSection title="اعلاناتي">
+          <ProfileSection title="خدماتي">
             <ul className="flex gap-3 overflow-x-auto pb-2">
               {ads.map((a) => (
                 <li key={a.id} className="flex w-80 shrink-0 gap-3 rounded-lg border border-gray-100 p-3">
@@ -232,7 +241,9 @@ async function Content({ params }: Props) {
                     <img src={a.image_url} alt="" className="size-24 rounded object-cover" />
                   )}
                   <div className="min-w-0 text-xs">
-                    <h3 className="font-bold text-text-black">{a.title}</h3>
+                    <h3 className="font-bold text-text-black">
+                      <Link href={`/services/${a.id}`} className="hover:text-secondary-teal">{a.title}</Link>
+                    </h3>
                     <p className="mt-1 line-clamp-3 text-text-gray">{a.description}</p>
                     {a.price !== null && <p className="mt-2 font-bold text-secondary-teal">{a.price} ريال</p>}
                   </div>

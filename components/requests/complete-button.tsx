@@ -20,7 +20,7 @@ export default function CompleteButton({ offerId }: { offerId: number }) {
         }
         className="w-full cursor-pointer rounded-lg bg-secondary-teal px-6 py-2.5 text-sm text-white disabled:opacity-60 sm:w-auto"
       >
-        {pending ? "جاري الحفظ..." : "تم استكمال الطلب"}
+        {pending ? "جاري الحفظ..." : "قبول التسليم"}
       </button>
       {error && (
         <p role="alert" className="text-xs text-red-500">

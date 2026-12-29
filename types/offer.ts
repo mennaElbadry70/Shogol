@@ -7,13 +7,14 @@ export type OfferStatus =
   | "rejected"
   | "withdrawn";
 
-export type OfferTab = "in_progress" | "pending" | "completed";
+export type OfferTab = "in_progress" | "pending" | "completed" | "rejected";
 
 // which statuses each tab shows (delivered = still "in progress" until the client confirms)
 export const tabStatuses: Record<OfferTab, OfferStatus[]> = {
   in_progress: ["in_progress", "delivered"],
   pending: ["pending"],
   completed: ["completed"],
+  rejected: ["rejected"],
 };
 
 export type OfferWithRequest = {

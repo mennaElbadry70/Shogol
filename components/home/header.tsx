@@ -4,16 +4,17 @@ import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, MessageSquareText, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import ButtonSmall from "../button-small";
 import NotificationBell from "@/components/notifications/notification-bell";
 import UserMenu from "./user-menu";
+import MessagesLink from "@/components/messages/messages-link";
 import { createClient } from "@/lib/supabase/client";
 
 // change the hrefs to your real routes
 const links = [
   { href: "/", label: "الرئيسية" },
-  { href: "/ads", label: "الاعلانات" },
+  { href: "/services", label: "الخدمات" },
   { href: "/requests", label: "الطلبات" },
   { href: "/freelancers", label: "المشتغلين" },
   { href: "/contact", label: "تواصل معنا" },
@@ -137,13 +138,7 @@ export default function Header() {
           <div className="flex items-center gap-3 sm:gap-4">
             {loggedIn && (
               <>
-                <button
-                  type="button"
-                  aria-label="الرسائل"
-                  className="rounded-md bg-[#f3efef] px-2 py-1.5 text-secondary-teal"
-                >
-                  <MessageSquareText aria-hidden="true" />
-                </button>
+                <MessagesLink />
 
                 <NotificationBell />
 
