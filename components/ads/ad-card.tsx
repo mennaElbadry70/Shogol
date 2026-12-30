@@ -31,28 +31,33 @@ export default function AdCard({ ad }: { ad: Ad }) {
             </span>
           )}
         </div>
-        {place && (
-          <p className="flex items-center gap-1 text-[11px] font-bold text-text-black">
-            <MapPin
-              className="size-3.5 text-secondary-teal"
-              aria-hidden="true"
-            />
-            {place}
-          </p>
-        )}
         <p className="line-clamp-2 text-xs leading-relaxed text-text-gray">
           {ad.description}
         </p>
 
-        <div className="flex items-center gap-6 text-[11px] font-bold text-secondary-teal">
-          <span className="flex items-center gap-1">
-            <Banknote className="size-3.5" aria-hidden="true" />
-            {ad.price} ريال
-          </span>
-          <span className="flex items-center gap-1">
-            <Clock className="size-3.5" aria-hidden="true" />
-            {timeAgo(ad.createdAt)}
-          </span>
+        {/* location on the right, price and time on the left, like the XD frame */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-2">
+          {place ? (
+            <p className="flex items-center gap-1 text-[11px] font-bold text-text-black">
+              <MapPin
+                className="size-3.5 text-secondary-teal"
+                aria-hidden="true"
+              />
+              {place}
+            </p>
+          ) : (
+            <span />
+          )}
+          <div className="flex items-center gap-6 text-[11px] font-bold text-secondary-teal">
+            <span className="flex items-center gap-1">
+              <Banknote className="size-3.5" aria-hidden="true" />
+              {ad.price} ريال
+            </span>
+            <span className="flex items-center gap-1">
+              <Clock className="size-3.5" aria-hidden="true" />
+              {timeAgo(ad.createdAt)}
+            </span>
+          </div>
         </div>
 
         {manageable && (

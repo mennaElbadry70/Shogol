@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Pause, Pencil, Play, Trash2 } from "lucide-react";
+import { Pause, Pencil, Play } from "lucide-react";
 import { deleteAd, setAdStatus } from "@/app/(main)/freelancer/ads/actions";
 
 export default function AdActions({ adId, status }: { adId: number; status: "active" | "paused" }) {
@@ -23,31 +23,6 @@ export default function AdActions({ adId, status }: { adId: number; status: "act
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        {/* editing is not built yet */}
-        <button
-          type="button"
-          disabled
-          title="قريبا"
-          className="flex items-center gap-2 rounded-lg bg-secondary-teal px-5 py-2 text-xs text-white opacity-60"
-        >
-          تعديل
-          <Pencil className="size-3.5" aria-hidden="true" />
-        </button>
-
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => run(() => setAdStatus(adId, status === "active" ? "paused" : "active"))}
-          className="flex cursor-pointer items-center gap-2 rounded-lg border border-secondary-teal px-5 py-2 text-xs text-secondary-teal disabled:opacity-60"
-        >
-          {status === "active" ? "ايقاف" : "تشغيل"}
-          {status === "active" ? (
-            <Pause className="size-3.5" aria-hidden="true" />
-          ) : (
-            <Play className="size-3.5" aria-hidden="true" />
-          )}
-        </button>
-
         {confirming ? (
           <span className="flex items-center gap-2 text-xs text-text-black">
             حذف الاعلان نهائيا؟
@@ -75,9 +50,35 @@ export default function AdActions({ adId, status }: { adId: number; status: "act
             className="flex cursor-pointer items-center gap-2 rounded-lg bg-gray-100 px-5 py-2 text-xs text-text-gray"
           >
             حذف
-            <Trash2 className="size-3.5" aria-hidden="true" />
           </button>
         )}
+
+        <div className="ms-auto flex gap-2">
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => run(() => setAdStatus(adId, status === "active" ? "paused" : "active"))}
+            className="flex cursor-pointer items-center gap-2 rounded-lg border border-secondary-teal px-5 py-2 text-xs text-secondary-teal disabled:opacity-60"
+          >
+            {status === "active" ? (
+              <Pause className="size-3.5" aria-hidden="true" />
+            ) : (
+              <Play className="size-3.5" aria-hidden="true" />
+            )}
+            {status === "active" ? "ايقاف" : "تشغيل"}
+          </button>
+
+          {/* editing is not built yet */}
+          <button
+            type="button"
+            disabled
+            title="قريبا"
+            className="flex items-center gap-2 rounded-lg bg-secondary-teal px-5 py-2 text-xs text-white opacity-60"
+          >
+            <Pencil className="size-3.5" aria-hidden="true" />
+            تعديل
+          </button>
+        </div>
       </div>
 
       {error && (

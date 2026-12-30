@@ -24,8 +24,8 @@ async function Shell({ children }: { children: ReactNode }) {
         <div className="lg:-mt-20">
           <ProfileSidebar freelancer={account} isClient />
         </div>
-        {/* the pages bring their own page width and padding: reset them inside the column */}
-        <div className="mt-6 min-w-0 *:w-full! *:max-w-full! *:p-0!">{children}</div>
+        {/* the pages bring their own page width, margin and padding: reset them inside the column */}
+        <div className="mt-6 min-w-0 *:w-full! *:max-w-full! *:m-0! *:p-0!">{children}</div>
       </div>
     </>
   );
