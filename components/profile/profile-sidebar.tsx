@@ -26,7 +26,7 @@ import type { Freelancer } from "@/types/freelancer";
 const menu: { href: string; label: string; icon: LucideIcon; dot?: boolean }[] = [
   { href: "/freelancer/profile", label: "الحساب الشخصي", icon: User },
   { href: "/freelancer/offers", label: "العروض", icon: ClipboardList },
-  { href: "/freelancer/ads", label: "خدماتي", icon: Megaphone },
+  { href: "/freelancer/ads", label: "إعلاناتي", icon: Megaphone },
   { href: "/freelancer/client-requests", label: "طلبات العملاء", icon: Users },
   { href: "/freelancer/my-requests", label: "طلباتي", icon: FileText },
   { href: "/freelancer/notifications", label: "الاشعارات", icon: MessageSquare },

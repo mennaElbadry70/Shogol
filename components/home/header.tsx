@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 // change the hrefs to your real routes
 const links = [
   { href: "/", label: "الرئيسية" },
-  { href: "/services", label: "الخدمات" },
+  { href: "/services", label: "الاعلانات" },
   { href: "/requests", label: "الطلبات" },
   { href: "/freelancers", label: "المشتغلين" },
   { href: "/contact", label: "تواصل معنا" },
@@ -68,15 +68,27 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   // null = we do not know yet (avoids flashing the "login" buttons for a logged-in user)
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
+  const [freelancer, setFreelancer] = useState(false);
 
   // follow the Supabase session: login, logout and token refresh all trigger this
   useEffect(() => {
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => setLoggedIn(Boolean(data.user)));
+    // the "add ad" button is for freelancers only
+    async function loadRole(userId?: string) {
+      if (!userId) return setFreelancer(false);
+      const { data } = await supabase.from("profiles").select("role").eq("id", userId).single();
+      setFreelancer(data?.role === "freelancer");
+    }
+    supabase.auth.getUser().then(({ data }) => {
+      setLoggedIn(Boolean(data.user));
+      loadRole(data.user?.id);
+    });
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setLoggedIn(Boolean(session));
+      // outside the auth callback, a Supabase query inside it can lock the client
+      setTimeout(() => loadRole(session?.user.id), 0);
     });
     return () => subscription.unsubscribe();
   }, []);
@@ -143,6 +155,12 @@ export default function Header() {
                 <NotificationBell />
 
                 <UserMenu onLogout={logout} />
+
+                {freelancer && (
+                  <Link href="/services/new" className="whitespace-nowrap rounded-md bg-supporting-blue px-3 py-2 text-xs text-white sm:px-5 sm:text-sm">
+                    اضف اعلان
+                  </Link>
+                )}
               </>
             )}
 

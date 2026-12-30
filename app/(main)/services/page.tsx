@@ -9,7 +9,7 @@ import ServicesFilters, { type ServiceFilterValues } from "@/components/services
 import { getSkillTree, getViewer, skillNamesFor } from "@/lib/data/public-requests";
 import { getFavoriteIds, getServices } from "@/lib/data/services";
 
-export const metadata: Metadata = { title: "خدمات المشتغلين | منصة شغل" };
+export const metadata: Metadata = { title: "اعلانات المشتغلين | منصة شغل" };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -17,7 +17,7 @@ export default function ServicesPage({ searchParams }: Props) {
   return (
     <div className="bg-background-light-gray">
       <div className="wrapper py-6">
-        <Breadcrumb current="خدمات المشتغلين" />
+        <Breadcrumb current="اعلانات المشتغلين" />
         <Suspense fallback={<PageSkeleton />}>
           <Content searchParams={searchParams} />
         </Suspense>
@@ -66,7 +66,7 @@ async function Content({ searchParams }: Props) {
       <ServicesFilters key={JSON.stringify(filters)} tree={tree} initial={filters} loggedIn={Boolean(viewer)} />
       <div className="flex min-w-0 flex-col gap-3">
         {services.length === 0 ? (
-          <EmptyState text="لا توجد خدمات مطابقة" />
+          <EmptyState text="لا توجد اعلانات مطابقة" />
         ) : (
           <ul className="flex flex-col gap-3">
             {services.map((s) => (

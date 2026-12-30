@@ -32,7 +32,7 @@ export default function WebsiteSearch() {
               className="h-full cursor-pointer appearance-none bg-transparent pl-9 pr-3 text-sm font-bold text-supporting-blue focus:outline-none"
             >
               <option value="freelancers">المشتغلين</option>
-              <option value="ads">الخدمات</option>
+              <option value="ads">الاعلانات</option>
               <option value="requests">الطلبات</option>
             </select>
 

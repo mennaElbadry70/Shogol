@@ -55,7 +55,7 @@ export async function getServices(f: ServiceFilters) {
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .range(from, from + size - 1);
-  if (error) throw new Error("تعذر تحميل الخدمات");
+  if (error) throw new Error("تعذر تحميل الاعلانات");
 
   return {
     services: await withFreelancers((data ?? []) as Row[]),
@@ -66,8 +66,8 @@ export async function getServices(f: ServiceFilters) {
 export async function getService(id: number): Promise<Service | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
-    .from("ads").select(COLUMNS).eq("id", id).eq("status", "active").maybeSingle();
-  if (error) throw new Error("تعذر تحميل الخدمة");
+    .from("ads").select(COLUMNS).eq("id", id).in("status", ["active", "paused"]).maybeSingle();
+  if (error) throw new Error("تعذر تحميل الاعلان");
   return data ? (await withFreelancers([data as Row]))[0] : null;
 }
 

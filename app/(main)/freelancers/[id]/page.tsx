@@ -232,7 +232,7 @@ async function Content({ params }: Props) {
         )}
 
         {ads && ads.length > 0 && (
-          <ProfileSection title="خدماتي">
+          <ProfileSection title="الاعلانات">
             <ul className="flex gap-3 overflow-x-auto pb-2">
               {ads.map((a) => (
                 <li key={a.id} className="flex w-80 shrink-0 gap-3 rounded-lg border border-gray-100 p-3">

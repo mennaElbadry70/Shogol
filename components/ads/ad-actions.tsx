@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Pause, Pencil, Play, Trash2 } from "lucide-react";
 import { deleteAd, setAdStatus } from "@/app/(main)/freelancer/ads/actions";
 
 export default function AdActions({ adId, status }: { adId: number; status: "active" | "paused" }) {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +23,7 @@ export default function AdActions({ adId, status }: { adId: number; status: "act
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        {/* the edit page comes with the "add ad" step */}
+        {/* editing is not built yet */}
         <button
           type="button"
           disabled
@@ -48,11 +50,16 @@ export default function AdActions({ adId, status }: { adId: number; status: "act
 
         {confirming ? (
           <span className="flex items-center gap-2 text-xs text-text-black">
-            حذف الخدمة نهائيا؟
+            حذف الاعلان نهائيا؟
             <button
               type="button"
               disabled={pending}
-              onClick={() => run(() => deleteAd(adId))}
+              onClick={() => run(async () => {
+                const res = await deleteAd(adId);
+                // the single ad page no longer exists after deleting
+                if (!res.error) router.push("/freelancer/ads");
+                return res;
+              })}
               className="cursor-pointer rounded-lg bg-red-500 px-3 py-1.5 text-white disabled:opacity-60"
             >
               نعم، احذف

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Banknote, Clock, ImageIcon, MapPin } from "lucide-react";
 import AdActions from "@/components/ads/ad-actions";
 import { timeAgo } from "@/lib/time-ago";
@@ -21,7 +22,9 @@ export default function AdCard({ ad }: { ad: Ad }) {
 
       <div className="flex flex-1 flex-col gap-2">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-sm font-bold text-text-black">{ad.title}</h3>
+          <h3 className="text-sm font-bold text-text-black">
+            <Link href={`/services/${ad.id}`} className="hover:text-secondary-teal">{ad.title}</Link>
+          </h3>
           {ad.status === "paused" && (
             <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] text-text-gray">
               متوقف

@@ -1,0 +1,4 @@
+-- Already applied to the Supabase project (migration "ad_publish_and_comments"):
+-- ads.skill_id, "ad-files" bucket + policies, freelancer-only publishing,
+-- ad_comments table + RLS, get_ad_comments() and the comment notification trigger.
+-- The full SQL is in Supabase > Database > Migrations.
